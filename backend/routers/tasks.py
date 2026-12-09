@@ -1,21 +1,23 @@
 import asyncio
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import Integer, cast, func, select, text
 
 from ..database import DatabaseSession
 from ..models import Account, ProxyList, Settings, ShippingProfile, Task
-from ..schemas import BulkTaskCreate, TaskCreate, TaskRead
+from ..schemas import BulkTaskCreate, TaskCreate, TaskRead, TaskResume, TaskResumed
+from ..services.handoff_service import HandoffConflict, HandoffManager, TaskNotFound
 from ..services.identity_service import (
     generate_bulk_identities,
     generate_catchall_identities,
     generate_password,
 )
 
-router = APIRouter(prefix="/tasks", tags=["tasks"])
+router = APIRouter(tags=["tasks"])
 
 
-@router.post("", response_model=list[TaskRead], status_code=status.HTTP_201_CREATED)
+@router.post("/tasks", response_model=list[TaskRead], status_code=status.HTTP_201_CREATED)
 async def create_tasks(payload: TaskCreate, session: DatabaseSession) -> list[Task]:
     # Serialize task code assignment and check for existing emails in the same transaction.
     await session.execute(text("BEGIN IMMEDIATE"))
@@ -67,3 +69,23 @@ async def create_tasks(payload: TaskCreate, session: DatabaseSession) -> list[Ta
     session.add_all(tasks)
     await session.commit()
     return tasks
+
+
+async def get_handoff_manager(request: Request) -> HandoffManager:
+    return request.app.state.handoff_manager
+
+
+@router.post("/api/tasks/{task_id}/resume")
+async def resume_task(
+    task_id: int,
+    manager: Annotated[HandoffManager, Depends(get_handoff_manager)],
+    payload: TaskResume | None = None,
+) -> TaskResumed:
+    code = payload.manual_otp.get_secret_value() if payload and payload.manual_otp is not None else None
+    try:
+        await manager.resume(task_id, manual_otp=code)
+    except TaskNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Task not found") from None
+    except HandoffConflict as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from None
+    return TaskResumed(task_id=task_id)

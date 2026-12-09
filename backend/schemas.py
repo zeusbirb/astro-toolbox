@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, SecretStr, StringConstraints
 
+from .models import DEFAULT_VERIFICATION_MODE, VerificationMode
+
 
 class SettingsFields(BaseModel):
     imap_host: str | None = None
@@ -11,6 +13,7 @@ class SettingsFields(BaseModel):
     max_workers: int = Field(default=1, ge=1)
     default_retries: int = Field(default=3, ge=0)
     proxy_cooldown_mins: int = Field(default=45, ge=0)
+    verification_mode: VerificationMode = DEFAULT_VERIFICATION_MODE
 
 
 class SettingsWrite(SettingsFields):
@@ -130,3 +133,14 @@ class TaskRead(BaseModel):
     status: str
     error_message: str | None
     assigned_proxy_id: int | None
+
+
+class TaskResume(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    manual_otp: SecretStr | None = None
+
+
+class TaskResumed(BaseModel):
+    task_id: int
+    status: Literal["running"] = "running"

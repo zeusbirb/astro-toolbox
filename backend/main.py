@@ -7,9 +7,9 @@ from dotenv import dotenv_values
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from .database import DEFAULT_DATABASE_URL, make_engine
-from .models import Base
+from .database import DEFAULT_DATABASE_URL, initialize_database, make_engine
 from .routers import proxies, settings, shipping_profiles, tasks
+from .services.handoff_service import HandoffManager
 from .services.proxy_service import ProxyService
 
 
@@ -21,9 +21,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = make_engine(database_url)
         try:
-            async with engine.begin() as connection:
-                await connection.run_sync(Base.metadata.create_all)
+            await initialize_database(engine)
             app.state.session_factory = async_sessionmaker(engine, expire_on_commit=False)
+            app.state.handoff_manager = HandoffManager(app.state.session_factory)
             ipinfo_token = os.getenv("ASTRO_IPINFO_TOKEN")
             if ipinfo_token is None:
                 local_config = await asyncio.to_thread(dotenv_values, ".env", interpolate=False)

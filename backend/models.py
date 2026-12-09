@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from sqlalchemy import (
     JSON,
@@ -14,6 +15,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 MAX_PROXIES_PER_LIST = 10_000
+VerificationMode = Literal["auto", "manual", "auto_fallback"]
+DEFAULT_VERIFICATION_MODE: VerificationMode = "auto_fallback"
 
 
 class Base(DeclarativeBase):
@@ -34,6 +37,14 @@ class Settings(Base):
     max_workers: Mapped[int] = mapped_column(server_default="1")
     default_retries: Mapped[int] = mapped_column(server_default="3")
     proxy_cooldown_mins: Mapped[int] = mapped_column(server_default="45")
+    verification_mode: Mapped[VerificationMode] = mapped_column(
+        String,
+        CheckConstraint(
+            "verification_mode IN ('auto', 'manual', 'auto_fallback')",
+            name="settings_verification_mode",
+        ),
+        server_default=DEFAULT_VERIFICATION_MODE,
+    )
 
 
 class ProxyList(Base):
@@ -93,7 +104,7 @@ class Task(Base):
     __tablename__ = "tasks"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('pending', 'running', 'completed', 'failed')",
+            "status IN ('pending', 'running', 'needs_manual_action', 'completed', 'failed')",
             name="task_status",
         ),
     )

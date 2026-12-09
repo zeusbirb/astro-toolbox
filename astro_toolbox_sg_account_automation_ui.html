@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astro Toolbox — TikTok SG Automation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090e',
+              900: '#0b0f19',
+              800: '#111827',
+              700: '#1a2234',
+              600: '#263147',
+            },
+            oreo: {
+              cyan: '#06b6d4',
+              blue: '#3b82f6',
+              glow: '#38bdf8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #07090e;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263147;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4b6b;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .tab-fade {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col md:flex-row select-none bg-obsidian-950 text-slate-100">
+
+  <!-- Mobile Top Bar -->
+  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-obsidian-900 border-b border-white/10">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-white to-slate-300 text-obsidian-950 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <i data-lucide="cookie" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="font-bold text-sm tracking-tight text-white leading-none">Astro Toolbox</div>
+        <div class="text-[10px] font-mono text-cyan-400 mt-0.5">SG Edition • v1.0</div>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg bg-obsidian-800 text-slate-300 hover:text-white border border-white/10">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Fixed Left Sidebar -->
+  <aside id="sidebar" class="hidden md:flex flex-col w-64 shrink-0 bg-obsidian-900 border-r border-white/10 h-full z-30 fixed md:static inset-y-0 left-0">
+    <!-- Branding -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-white via-slate-100 to-slate-300 text-obsidian-950 flex items-center justify-center shadow-lg shadow-cyan-500/15">
+          <i data-lucide="cookie" class="w-5 h-5"></i>
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-cyan-500 text-obsidian-950 flex items-center justify-center border-2 border-obsidian-900">
+            <i data-lucide="settings" class="w-2.5 h-2.5"></i>
+          </span>
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight text-white leading-tight">Astro Toolbox</h1>
+          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/25 text-[10px] font-mono text-cyan-300 mt-0.5">
+            SG Edition • v1.0
+          </span>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+        <span class="flex items-center gap-3">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          Tasks
+        </span>
+        <span id="navTaskBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200">5</span>
+      </button>
+
+      <button onclick="switchTab('proxies')" data-tab="proxies" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent">
+        <span class="flex items-center gap-3">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          Proxies
+        </span>
+        <span id="navProxyBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-slate-400">142</span>
+      </button>
+
+      <button onclick="switchTab('profiles')" data-tab="profiles" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent">
+        <span class="flex items-center gap-3">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          Profiles
+        </span>
+        <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-slate-400">SG</span>
+      </button>
+
+      <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent">
+        <span class="flex items-center gap-3">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          Accounts
+        </span>
+        <span id="navAccountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">4</span>
+      </button>
+
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent">
+        <span class="flex items-center gap-3">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          Settings
+        </span>
+      </button>
+    </nav>
+
+    <!-- Footer Engine Status -->
+    <div class="p-4 border-t border-white/10 bg-obsidian-950/50">
+      <div class="flex items-center justify-between text-xs mb-2">
+        <span class="text-slate-400">Anti-Detect Engine</span>
+        <span class="flex items-center gap-1.5 text-emerald-400 font-mono text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Ready
+        </span>
+      </div>
+      <div class="text-xs font-mono text-slate-300 bg-obsidian-800/80 border border-white/5 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+        <span id="sidebarEngineName">Camoufox C++</span>
+        <span class="text-[10px] text-cyan-400">1/1 Thread</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col h-full overflow-hidden bg-obsidian-950 relative">
+    <!-- Subtle Top Ambient Glow -->
+    <div class="pointer-events-none absolute top-0 left-1/4 w-96 h-32 bg-cyan-500/10 blur-[100px] rounded-full"></div>
+
+    <!-- Scrollable Content Container -->
+    <div class="flex-1 overflow-y-auto p-4 md:p-7 space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: TASKS (DEFAULT)                                    -->
+      <!-- ========================================================= -->
+      <section id="tab-tasks" class="tab-content tab-fade space-y-6">
+        <!-- Header & Action Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-white">Task Queue</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Automated TikTok SG account creation with anti-detect fingerprint rotation.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs font-mono text-slate-300">
+              <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400"></i>
+              <span>1 Concurrent Task <span class="text-slate-500">(Stable Mode)</span></span>
+            </div>
+
+            <button id="toggleQueueBtn" onclick="toggleQueue()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Start Queue</span>
+            </button>
+
+            <button onclick="openCreateTaskModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-200 text-obsidian-950 font-semibold text-sm transition-all shadow-lg shadow-white/10">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Create Tasks</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Total Tasks</span>
+              <i data-lucide="list-checks" class="w-4 h-4 text-slate-500"></i>
+            </div>
+            <div id="kpiTotal" class="text-2xl font-bold font-mono text-white mt-2">5</div>
+            <div class="text-[11px] text-slate-500 mt-1">Queued & processed</div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 border-cyan-500/20">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Running</span>
+              <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">1/1 Max</span>
+            </div>
+            <div id="kpiRunning" class="text-2xl font-bold font-mono text-cyan-400 mt-2">0</div>
+            <div id="kpiRunningSub" class="text-[11px] text-slate-500 mt-1 truncate">Idle — Ready to start</div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Completed</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div id="kpiCompleted" class="text-2xl font-bold font-mono text-emerald-400 mt-2">1</div>
+            <div class="text-[11px] text-slate-500 mt-1">Cookies + SG Address saved</div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Cooldown / Retrying</span>
+              <i data-lucide="clock-alert" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div id="kpiRetrying" class="text-2xl font-bold font-mono text-amber-400 mt-2">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Auto-switches SG proxy</div>
+          </div>
+        </div>
+
+        <!-- Live Execution Log Bar (Visible when running) -->
+        <div id="liveLogBar" class="hidden glass-panel rounded-xl px-4 py-3 border-cyan-500/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
+            <span class="text-xs font-mono text-cyan-300 shrink-0">[WORKER #1]</span>
+            <span id="liveLogText" class="text-xs font-mono text-slate-200 truncate">Initializing Camoufox stealth profile...</span>
+          </div>
+          <span id="liveLogStep" class="text-[11px] font-mono text-slate-400 shrink-0">Step 1/7</span>
+        </div>
+
+        <!-- Task Queue Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+            <span class="text-sm font-semibold text-white">Active Queue</span>
+            <button onclick="clearCompletedTasks()" class="text-xs text-slate-400 hover:text-white transition-colors">Clear Completed</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-obsidian-900/60">
+                  <th class="py-3 px-4">Task ID</th>
+                  <th class="py-3 px-4">Email</th>
+                  <th class="py-3 px-4">Matched Name</th>
+                  <th class="py-3 px-4">SG Proxy</th>
+                  <th class="py-3 px-4">Profile</th>
+                  <th class="py-3 px-4">Retries</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody" class="divide-y divide-white/5 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: PROXIES                                            -->
+      <!-- ========================================================= -->
+      <section id="tab-proxies" class="tab-content tab-fade hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-white">Proxy Pool</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Manage Singapore residential & mobile proxies with automatic app-wall cooldowns.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs font-mono text-cyan-300">
+              <span id="proxyCapacityCount">142</span> / 10,000 Proxies Loaded
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-mono text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              30–60 min auto-cooldown on App-Wall flag
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Import Box -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="text-sm font-semibold text-white">Bulk Import Proxies</label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Protocol:</span>
+              <select id="proxyProtocolSelect" class="bg-obsidian-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                <option value="HTTP">HTTP</option>
+                <option value="SOCKS5">SOCKS5</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="proxyImportInput" rows="3" placeholder="Paste proxies (one per line):&#10;103.214.112.45:8080:user_sg:pass9921&#10;119.73.201.88:3128" class="w-full bg-obsidian-950 border border-white/10 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-500"></textarea>
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <button onclick="testSgLatency()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-sm font-medium text-white transition-all">
+              <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+              Test SG Latency
+            </button>
+            <button onclick="importProxies()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian-950 font-semibold text-sm transition-all">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Import Proxies
+            </button>
+          </div>
+        </div>
+
+        <!-- Proxy Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-obsidian-900/60">
+                  <th class="py-3 px-4">Proxy Endpoint</th>
+                  <th class="py-3 px-4">Protocol</th>
+                  <th class="py-3 px-4">Region</th>
+                  <th class="py-3 px-4">Latency</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="proxyTableBody" class="divide-y divide-white/5 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: PROFILES (TIKTOK SG SHIPPING DETAILS)              -->
+      <!-- ========================================================= -->
+      <section id="tab-profiles" class="tab-content tab-fade hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-white">Shipping Profiles (TikTok SG)</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Configure Singapore mailing addresses and recipient name synchronization.</p>
+          </div>
+          <button onclick="resetProfileForm()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-200 text-obsidian-950 font-semibold text-sm transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            New Preset
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Saved Presets List -->
+          <div class="lg:col-span-4 space-y-3" id="profileListContainer">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Profile Editor Form -->
+          <div class="lg:col-span-8 glass-panel rounded-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 id="profileFormTitle" class="font-semibold text-white">Edit SG Address Preset</h3>
+              <span class="text-xs font-mono text-cyan-400">TikTok Shop SG Format</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Preset Name</label>
+                <input id="profPresetName" type="text" value="Woodlands HDB Default" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <!-- Full Name Mode -->
+              <div class="md:col-span-2 p-4 rounded-xl bg-obsidian-900/80 border border-white/10 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-white">Full Name Mode</label>
+                  <div class="inline-flex rounded-lg bg-obsidian-950 p-1 border border-white/10">
+                    <button type="button" onclick="setProfileNameMode('sync')" id="btnNameSync" class="px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all">Sync %first% %last%</button>
+                    <button type="button" onclick="setProfileNameMode('custom')" id="btnNameCustom" class="px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all">Custom Name</button>
+                  </div>
+                </div>
+                <div id="nameSyncHint" class="text-xs text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
+                  <i data-lucide="link-2" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                  <span>Automatically matches the randomized <span class="font-mono">%first% %last%</span> generated by your Catch-all email (e.g., <span class="font-mono text-white">weijie.tan8k2@...</span> &rarr; <span class="font-semibold text-white">Wei Jie Tan</span>).</span>
+                </div>
+                <div id="nameCustomBox" class="hidden">
+                  <input id="profCustomName" type="text" placeholder="e.g. Ryan Tan Wei Ming" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+
+              <!-- SG Phone Mode -->
+              <div class="md:col-span-2 p-4 rounded-xl bg-obsidian-900/80 border border-white/10 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label class="text-xs font-semibold text-white">SG Phone Number Mode</label>
+                  <div class="inline-flex rounded-lg bg-obsidian-950 p-1 border border-white/10">
+                    <button type="button" onclick="setProfilePhoneMode('random')" id="btnPhoneRandom" class="px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all">Randomize (+65 8/9XXXXXXX)</button>
+                    <button type="button" onclick="setProfilePhoneMode('custom')" id="btnPhoneCustom" class="px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all">Custom Number</button>
+                  </div>
+                </div>
+                <div id="phoneRandomHint" class="text-xs font-mono text-slate-400">
+                  Generates a unique valid Singapore mobile number per account (e.g. <span class="text-slate-200">+65 9184 2039</span>).
+                </div>
+                <div id="phoneCustomBox" class="hidden flex items-center gap-2">
+                  <span class="px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm font-mono text-slate-300">+65</span>
+                  <input id="profCustomPhone" type="text" maxlength="8" placeholder="91234567" class="flex-1 bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+
+              <!-- Address Fields -->
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Postal Code (6-Digit SG)</label>
+                <input id="profPostal" type="text" maxlength="6" value="730123" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Unit / Floor Number</label>
+                <input id="profUnit" type="text" value="#04-12" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Street / Block & Road</label>
+                <input id="profStreet" type="text" value="Blk 123 Woodlands Street 13" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">Building / Estate <span class="text-slate-500">(Optional)</span></label>
+                <input id="profBuilding" type="text" value="Marsiling View" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <div class="md:col-span-2 flex items-center justify-between pt-2">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input id="profIsDefault" type="checkbox" checked class="w-4 h-4 rounded bg-obsidian-950 border-white/20 text-cyan-500 focus:ring-cyan-500" />
+                  <span class="text-sm text-slate-300">Set as Default Shipping Address on TikTok</span>
+                </label>
+
+                <button onclick="saveProfile()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian-950 font-semibold text-sm transition-all">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  Save Preset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: ACCOUNTS                                           -->
+      <!-- ========================================================= -->
+      <section id="tab-accounts" class="tab-content tab-fade hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-white">Generated Accounts</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Verified TikTok SG accounts with saved session cookies and shipping profiles.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="showToast('Exported ' + accounts.length + ' accounts to astro_sg_accounts.csv', 'success')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-sm font-medium text-white transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+              Export CSV
+            </button>
+            <button onclick="showToast('Exported session cookies bundle (cookies_sg_bundle.json)', 'success')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian-950 font-semibold text-sm transition-all">
+              <i data-lucide="cookie" class="w-4 h-4"></i>
+              Export Session Cookies (JSON)
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-obsidian-900/60">
+                  <th class="py-3 px-4">Email</th>
+                  <th class="py-3 px-4">Password</th>
+                  <th class="py-3 px-4">Full Name</th>
+                  <th class="py-3 px-4">SG Phone</th>
+                  <th class="py-3 px-4">DOB (21+)</th>
+                  <th class="py-3 px-4">Proxy Used</th>
+                  <th class="py-3 px-4">Cookies</th>
+                  <th class="py-3 px-4">Created At</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTableBody" class="divide-y divide-white/5 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: SETTINGS                                           -->
+      <!-- ========================================================= -->
+      <section id="tab-settings" class="tab-content tab-fade hidden space-y-6 max-w-4xl">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-white">Settings</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Configure your anti-detect engine, IMAP catch-all listener, CAPTCHA solver, and safety limits.</p>
+        </div>
+
+        <!-- Anti-Detect Engine -->
+        <div class="glass-panel rounded-2xl p-6 space-y-4">
+          <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+            Anti-Detect Browser Engine
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="cursor-pointer relative flex items-start gap-3 p-4 rounded-xl bg-obsidian-900 border-2 border-cyan-500/60 transition-all" onclick="selectEngine('Camoufox C++')">
+              <input type="radio" name="engine" checked class="mt-1 text-cyan-500 focus:ring-cyan-500" />
+              <div>
+                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                  Camoufox
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Recommended</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Firefox C++ level fingerprint spoofing (WebGL, Canvas, Fonts, TLS). Highest pass rate on TikTok SG.</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer relative flex items-start gap-3 p-4 rounded-xl bg-obsidian-900 border border-white/10 hover:border-white/20 transition-all" onclick="selectEngine('Patchright')">
+              <input type="radio" name="engine" class="mt-1 text-cyan-500 focus:ring-cyan-500" />
+              <div>
+                <div class="text-sm font-semibold text-white">Patchright (Chromium Stealth)</div>
+                <p class="text-xs text-slate-400 mt-1">Patched Playwright Chromium runtime that avoids CDP detection leaks. Lightweight alternative.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- IMAP Catch-All Config -->
+        <div class="glass-panel rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="mail" class="w-4 h-4 text-cyan-400"></i>
+              IMAP Catch-All / Mail Config
+            </h3>
+            <button onclick="showToast('IMAP connection verified (imap.gmail.com:993 — OK)', 'success')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium text-cyan-300 transition-all">
+              <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
+              Test IMAP Connection
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1.5">IMAP Host</label>
+              <input type="text" value="imap.gmail.com" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Port (SSL)</label>
+              <input type="number" value="993" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1.5">Login Email (Catch-All Inbox)</label>
+              <input type="email" value="catchall@astrotoolbox.test" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">App Password</label>
+              <input type="password" value="xxxx-xxxx-xxxx-xxxx" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CAPTCHA Solver & Task Safety -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-panel rounded-2xl p-6 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="puzzle" class="w-4 h-4 text-cyan-400"></i>
+              CAPTCHA Solver
+            </h3>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Provider</label>
+              <select class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                <option>SadCaptcha (TikTok Specialized)</option>
+                <option>CapSolver</option>
+                <option>2Captcha</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">API Key</label>
+              <input type="password" value="sk_live_oreo_998127361" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-6 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-cyan-400"></i>
+              Task & Proxy Safety
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Cooldown Min (m)</label>
+                <input type="number" value="30" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-sm font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Cooldown Max (m)</label>
+                <input type="number" value="60" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-sm font-mono text-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Default Max Retries</label>
+                <input type="number" value="3" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-sm font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5 flex items-center justify-between">
+                  <span>Concurrency</span>
+                  <i data-lucide="lock" class="w-3 h-3 text-amber-400"></i>
+                </label>
+                <div class="relative">
+                  <input type="number" value="1" disabled class="w-full bg-obsidian-900/60 border border-white/10 rounded-xl px-3 py-2 text-sm font-mono text-slate-500 cursor-not-allowed" />
+                </div>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Multi-threading (X concurrent tasks) coming in v1.1
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="showToast('Settings saved successfully', 'success')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-200 text-obsidian-950 font-semibold text-sm transition-all">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Save Configuration
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- CREATE TASKS MODAL                                        -->
+  <!-- ========================================================= -->
+  <div id="createTaskModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-obsidian-900 border border-white/15 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between sticky top-0 bg-obsidian-900 z-10">
+        <div>
+          <h3 class="text-lg font-bold text-white">Create Generation Tasks</h3>
+          <p class="text-xs text-slate-400">Configure email source, password strategy, proxy list, and SG shipping profile.</p>
+        </div>
+        <button onclick="closeCreateTaskModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Email Source Toggle -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Email Source</label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-obsidian-950 rounded-xl border border-white/10">
+            <button type="button" id="btnSourceCatchall" onclick="setEmailSource('catchall')" class="py-2 rounded-lg text-xs font-semibold bg-cyan-500 text-obsidian-950 transition-all">
+              Catch-all Randomizer
+            </button>
+            <button type="button" id="btnSourceBulk" onclick="setEmailSource('bulk')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+              Bulk Email List
+            </button>
+          </div>
+        </div>
+
+        <!-- Catch-All Randomizer Panel -->
+        <div id="catchallPanel" class="space-y-4 p-4 rounded-xl bg-obsidian-950/80 border border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Catch-all Email Template</label>
+              <input id="catchallTemplate" type="text" value="%first%.%last%%XXX%@astrotoolbox.test" oninput="updateLivePreview()" class="w-full bg-obsidian-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm font-mono text-cyan-300 focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Number of Tasks</label>
+              <input id="catchallCount" type="number" min="1" max="5000" value="700" class="w-full bg-obsidian-900 border border-white/15 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+
+          <!-- Clickable Variable Chips -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 mr-1">Insert variable:</span>
+            <button type="button" onclick="insertToken('%first%')" class="px-2 py-1 rounded-md bg-obsidian-800 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-[11px] font-mono text-cyan-300 transition-all">%first%</button>
+            <button type="button" onclick="insertToken('%last%')" class="px-2 py-1 rounded-md bg-obsidian-800 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-[11px] font-mono text-cyan-300 transition-all">%last%</button>
+            <button type="button" onclick="insertToken('%X%')" class="px-2 py-1 rounded-md bg-obsidian-800 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-[11px] font-mono text-slate-300 transition-all">%X%</button>
+            <button type="button" onclick="insertToken('%XX%')" class="px-2 py-1 rounded-md bg-obsidian-800 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-[11px] font-mono text-slate-300 transition-all">%XX%</button>
+            <button type="button" onclick="insertToken('%XXX%')" class="px-2 py-1 rounded-md bg-obsidian-800 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-[11px] font-mono text-slate-300 transition-all">%XXX%</button>
+          </div>
+
+          <!-- Live Preview Box -->
+          <div class="rounded-xl bg-obsidian-900 border border-cyan-500/20 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Live SG Name & Email Preview
+              </span>
+              <button type="button" onclick="updateLivePreview()" class="text-[11px] text-slate-400 hover:text-white flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                Shuffle
+              </button>
+            </div>
+            <div id="livePreviewList" class="space-y-1.5 text-xs font-mono">
+              <!-- Populated live by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Email List Panel -->
+        <div id="bulkPanel" class="hidden space-y-2">
+          <label class="block text-xs font-medium text-slate-300">Paste Emails (one per line)</label>
+          <textarea id="bulkEmailTextarea" rows="5" placeholder="weijie.tan@gmail.com&#10;chloe.lim88@outlook.com&#10;aaron.ng92@yahoo.com.sg" class="w-full bg-obsidian-950 border border-white/15 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <!-- Password Mode -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Password Mode</label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-obsidian-950 rounded-xl border border-white/10">
+            <button type="button" id="btnPassRandom" onclick="setPasswordMode('random')" class="py-2 rounded-lg text-xs font-semibold bg-white text-obsidian-950 transition-all">
+              Random Password per Account
+            </button>
+            <button type="button" id="btnPassFixed" onclick="setPasswordMode('fixed')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+              Fixed Password
+            </button>
+          </div>
+          <div id="fixedPassBox" class="hidden">
+            <input id="fixedPasswordInput" type="text" placeholder="Enter fixed password (min 8 chars, 1 letter, 1 number)" class="w-full bg-obsidian-950 border border-white/15 rounded-xl px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+
+        <!-- Proxy List, Profile & Retries -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Proxy List</label>
+            <select id="modalProxySelect" class="w-full bg-obsidian-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option>SG Residential Pool (142)</option>
+              <option>SG 4G/5G Mobile Pool (28)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Shipping Profile</label>
+            <select id="modalProfileSelect" class="w-full bg-obsidian-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <!-- Populated from profiles -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Max Retries</label>
+            <input id="modalMaxRetries" type="number" min="0" max="10" value="3" class="w-full bg-obsidian-950 border border-white/15 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-white/10 flex items-center justify-end gap-3 bg-obsidian-900 sticky bottom-0">
+        <button onclick="closeCreateTaskModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white transition-colors">Cancel</button>
+        <button onclick="submitNewTasks()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian-950 font-semibold text-sm transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          Add to Queue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // REALISTIC SINGAPOREAN / ASIAN NAME POOLS
+    // =========================================================
+    const SG_FIRST_NAMES = [
+      'Wei Jie', 'Chloe', 'Aaron', 'Priya', 'Nurul', 'Jun Hao', 'Rachel',
+      'Marcus', 'Siti', 'Zhi Wei', 'Valerie', 'Darren', 'Aisyah', 'Kavin',
+      'Jia Hui', 'Ryan', 'Mei Ling', 'Haziq', 'Nicole', 'Yi Xuan', 'Daniel'
+    ];
+    const SG_LAST_NAMES = [
+      'Tan', 'Lim', 'Ng', 'Nair', 'Aisyah', 'Lee', 'Wong', 'Goh', 'Chua',
+      'Ong', 'Koh', 'Teo', 'Rahman', 'Subramaniam', 'Chan', 'Yeo', 'Sim', 'Ho'
+    ];
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randomAlphaNum(len) {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function generateFromTemplate(template) {
+      const first = randomItem(SG_FIRST_NAMES);
+      const last = randomItem(SG_LAST_NAMES);
+      const firstSlug = first.toLowerCase().replace(/\s+/g, '');
+      const lastSlug = last.toLowerCase().replace(/\s+/g, '');
+
+      let email = template
+        .replace(/%first%/gi, firstSlug)
+        .replace(/%last%/gi, lastSlug)
+        .replace(/%(X+)%/gi, (_, xs) => randomAlphaNum(xs.length));
+
+      return {
+        email,
+        fullName: `${first} ${last}`
+      };
+    }
+
+    function randomSgPhone() {
+      const prefix = Math.random() > 0.5 ? '9' : '8';
+      let num = prefix;
+      for (let i = 0; i < 7; i++) num += Math.floor(Math.random() * 10);
+      return `+65 ${num.slice(0, 4)} ${num.slice(4)}`;
+    }
+
+    function randomDob21Plus() {
+      const year = 1986 + Math.floor(Math.random() * 17); // 1986 - 2002
+      const month = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+      const day = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // =========================================================
+    // APPLICATION STATE
+    // =========================================================
+    let totalTasksCounter = 5;
+    let isQueueRunning = false;
+    let queueTimer = null;
+    let activeEmailSource = 'catchall';
+    let activePasswordMode = 'random';
+    let profileNameMode = 'sync';
+    let profilePhoneMode = 'random';
+    let selectedProfileId = 1;
+
+    let tasks = [
+      { id: 'TSK-1041', email: 'weijie.tan8k2@astrotoolbox.test', name: 'Wei Jie Tan', proxy: '103.214.112.45:8080', profile: 'Woodlands HDB Default', retries: 0, maxRetries: 3, status: 'Completed' },
+      { id: 'TSK-1042', email: 'chloe.lim4p9@astrotoolbox.test', name: 'Chloe Lim', proxy: '119.73.201.88:3128', profile: 'Woodlands HDB Default', retries: 0, maxRetries: 3, status: 'Queued' },
+      { id: 'TSK-1043', email: 'aaron.ng7m1@astrotoolbox.test', name: 'Aaron Ng', proxy: '103.112.44.19:8080', profile: 'Tampines Condo', retries: 0, maxRetries: 3, status: 'Queued' },
+      { id: 'TSK-1044', email: 'priya.nair3x5@astrotoolbox.test', name: 'Priya Nair', proxy: '45.130.88.12:1080', profile: 'Woodlands HDB Default', retries: 0, maxRetries: 3, status: 'Queued' },
+      { id: 'TSK-1045', email: 'nurul.aisyah9q2@astrotoolbox.test', name: 'Nurul Aisyah', proxy: '103.214.112.90:8080', profile: 'Woodlands HDB Default', retries: 0, maxRetries: 3, status: 'Queued' },
+    ];
+
+    let proxies = [
+      { id: 1, endpoint: '103.214.112.45:8080', protocol: 'HTTP', region: 'SG', latency: '24 ms', status: 'Ready', cooldownSec: 0 },
+      { id: 2, endpoint: '119.73.201.88:3128', protocol: 'HTTP', region: 'SG', latency: '31 ms', status: 'Ready', cooldownSec: 0 },
+      { id: 3, endpoint: '103.112.44.19:8080', protocol: 'SOCKS5', region: 'SG', latency: '19 ms', status: 'Cooldown', cooldownSec: 2652 }, // 44m 12s
+      { id: 4, endpoint: '45.130.88.12:1080', protocol: 'SOCKS5', region: 'SG', latency: '42 ms', status: 'Cooldown', cooldownSec: 1845 }, // 30m 45s
+      { id: 5, endpoint: '202.166.18.77:8080', protocol: 'HTTP', region: 'SG', latency: '—', status: 'Dead', cooldownSec: 0 },
+      { id: 6, endpoint: '103.214.112.90:8080', protocol: 'HTTP', region: 'SG', latency: '27 ms', status: 'Ready', cooldownSec: 0 },
+    ];
+    let totalProxyPoolCount = 142;
+
+    let profiles = [
+      {
+        id: 1,
+        presetName: 'Woodlands HDB Default',
+        nameMode: 'sync',
+        customName: '',
+        phoneMode: 'random',
+        customPhone: '',
+        postal: '730123',
+        street: 'Blk 123 Woodlands Street 13',
+        unit: '#04-12',
+        building: 'Marsiling View',
+        isDefault: true
+      },
+      {
+        id: 2,
+        presetName: 'Tampines Condo',
+        nameMode: 'custom',
+        customName: 'Marcus Goh',
+        phoneMode: 'custom',
+        customPhone: '98124455',
+        postal: '528741',
+        street: '88 Tampines Avenue 10',
+        unit: '#11-08',
+        building: 'The Tapestry',
+        isDefault: false
+      }
+    ];
+
+    let accounts = [
+      { email: 'weijie.tan8k2@astrotoolbox.test', pass: 'Or3o!Sg92xK', name: 'Wei Jie Tan', phone: '+65 9184 2039', dob: '1997-04-18', proxy: '103.214.112.45:8080', created: 'Today, 03:38 AM', revealed: false },
+      { email: 'jiahui.wong5r1@astrotoolbox.test', pass: 'Tk#8821Lim!', name: 'Jia Hui Wong', phone: '+65 8421 7760', dob: '1995-11-02', proxy: '119.73.201.88:3128', created: 'Today, 03:21 AM', revealed: false },
+      { email: 'haziq.rahman2p4@astrotoolbox.test', pass: 'Sg@2026Astr0', name: 'Haziq Rahman', phone: '+65 9655 1104', dob: '1999-08-25', proxy: '103.214.112.90:8080', created: 'Today, 02:59 AM', revealed: false },
+      { email: 'valerie.chua7n3@astrotoolbox.test', pass: 'V@l992Chua!', name: 'Valerie Chua', phone: '+65 8710 3392', dob: '1994-01-14', proxy: '103.214.112.45:8080', created: 'Today, 02:40 AM', revealed: false },
+    ];
+
+    // =========================================================
+    // NAVIGATION & UI HELPERS
+    // =========================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-white/5 border border-transparent';
+        }
+      });
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 768) sidebar.classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('hidden');
+      document.getElementById('sidebar').classList.add('flex');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('hidden');
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+        warning: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+        info: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md text-xs font-medium shadow-xl flex items-center gap-2.5 tab-fade ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-triangle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied to clipboard', 'success');
+    }
+
+    // =========================================================
+    // RENDER FUNCTIONS
+    // =========================================================
+    function statusBadge(status) {
+      const map = {
+        'Queued': 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+        'Running': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30 animate-pulse',
+        'Captcha': 'bg-purple-500/15 text-purple-300 border-purple-500/30 animate-pulse',
+        'Retrying': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Completed': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Failed': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${map[status] || map.Queued}">${status}</span>`;
+    }
+
+    function renderTasks() {
+      const tbody = document.getElementById('taskTableBody');
+      tbody.innerHTML = tasks.map((t, idx) => `
+        <tr class="hover:bg-white/[0.02] transition-colors">
+          <td class="py-3 px-4 font-mono text-xs text-slate-400">${t.id}</td>
+          <td class="py-3 px-4 font-mono text-xs text-white">${t.email}</td>
+          <td class="py-3 px-4 text-xs text-slate-300">${t.name}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-400">${t.proxy}</td>
+          <td class="py-3 px-4 text-xs text-slate-300">${t.profile}</td>
+          <td class="py-3 px-4 font-mono text-xs ${t.retries > 0 ? 'text-amber-400' : 'text-slate-400'}">${t.retries}/${t.maxRetries}</td>
+          <td class="py-3 px-4">${statusBadge(t.status)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteTask(${idx})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Remove task">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const runningCount = tasks.filter(t => t.status === 'Running' || t.status === 'Captcha').length;
+      const completedCount = tasks.filter(t => t.status === 'Completed').length;
+      const retryingCount = tasks.filter(t => t.status === 'Retrying').length;
+
+      document.getElementById('kpiTotal').textContent = totalTasksCounter;
+      document.getElementById('kpiRunning').textContent = runningCount;
+      document.getElementById('kpiCompleted').textContent = completedCount;
+      document.getElementById('kpiRetrying').textContent = retryingCount;
+      document.getElementById('navTaskBadge').textContent = totalTasksCounter;
+      lucide.createIcons();
+    }
+
+    function deleteTask(idx) {
+      tasks.splice(idx, 1);
+      totalTasksCounter = Math.max(tasks.length, totalTasksCounter - 1);
+      renderTasks();
+    }
+
+    function clearCompletedTasks() {
+      const before = tasks.length;
+      tasks = tasks.filter(t => t.status !== 'Completed');
+      totalTasksCounter = Math.max(tasks.length, totalTasksCounter - (before - tasks.length));
+      renderTasks();
+      showToast('Cleared completed tasks from view', 'info');
+    }
+
+    // =========================================================
+    // SIMULATED 1-AT-A-TIME QUEUE EXECUTION
+    // =========================================================
+    const STEPS = [
+      { text: 'Launching Camoufox stealth instance (SG fingerprint)...', status: 'Running' },
+      { text: 'Selecting "Use email" & filling random 21+ DOB...', status: 'Running' },
+      { text: 'Clicking "Send code" for TikTok verification...', status: 'Running' },
+      { text: 'Fetching 6-digit OTP via IMAP catch-all listener...', status: 'Running' },
+      { text: 'Solving TikTok 3D slider CAPTCHA via SadCaptcha...', status: 'Captcha' },
+      { text: 'Adding TikTok SG shipping address & saving cookies...', status: 'Running' },
+    ];
+
+    function toggleQueue() {
+      isQueueRunning = !isQueueRunning;
+      const btn = document.getElementById('toggleQueueBtn');
+      const logBar = document.getElementById('liveLogBar');
+
+      if (isQueueRunning) {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-semibold text-sm transition-all shadow-lg shadow-rose-500/20';
+        btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i><span>Stop Queue</span>`;
+        logBar.classList.remove('hidden');
+        document.getElementById('kpiRunningSub').textContent = 'Worker #1 active';
+        lucide.createIcons();
+        runNextQueuedTask();
+      } else {
+        clearTimeout(queueTimer);
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20';
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Start Queue</span>`;
+        logBar.classList.add('hidden');
+        document.getElementById('kpiRunningSub').textContent = 'Paused by user';
+        lucide.createIcons();
+      }
+    }
+
+    function runNextQueuedTask() {
+      if (!isQueueRunning) return;
+      const nextTask = tasks.find(t => t.status === 'Queued' || t.status === 'Retrying');
+      if (!nextTask) {
+        showToast('All queued tasks finished!', 'success');
+        toggleQueue();
+        return;
+      }
+
+      let stepIdx = 0;
+      // Simulate an App-Wall proxy flag on the 2nd task's first attempt to show auto-cooldown
+      const shouldSimulateFlag = nextTask.id === 'TSK-1043' && nextTask.retries === 0;
+
+      function nextStep() {
+        if (!isQueueRunning) return;
+
+        if (shouldSimulateFlag && stepIdx === 2) {
+          nextTask.status = 'Retrying';
+          nextTask.retries += 1;
+          document.getElementById('liveLogText').textContent = `[${nextTask.id}] Hit "Continue on TikTok app" wall! Putting ${nextTask.proxy} on 45m cooldown & rotating...`;
+          document.getElementById('liveLogStep').textContent = `Retry ${nextTask.retries}/${nextTask.maxRetries}`;
+          showToast(`Proxy ${nextTask.proxy} flagged — placed on 45m cooldown`, 'warning');
+
+          // Rotate proxy
+          nextTask.proxy = '103.214.112.90:8080';
+          renderTasks();
+          queueTimer = setTimeout(() => runNextQueuedTask(), 1800);
+          return;
+        }
+
+        if (stepIdx < STEPS.length) {
+          const step = STEPS[stepIdx];
+          nextTask.status = step.status;
+          document.getElementById('liveLogText').textContent = `[${nextTask.id}] ${step.text}`;
+          document.getElementById('liveLogStep').textContent = `Step ${stepIdx + 1}/${STEPS.length}`;
+          renderTasks();
+          stepIdx++;
+          queueTimer = setTimeout(nextStep, 1100);
+        } else {
+          // Complete task & add to Accounts tab
+          nextTask.status = 'Completed';
+          accounts.unshift({
+            email: nextTask.email,
+            pass: 'Or3o!' + randomAlphaNum(6),
+            name: nextTask.name,
+            phone: randomSgPhone(),
+            dob: randomDob21Plus(),
+            proxy: nextTask.proxy,
+            created: 'Just now',
+            revealed: false
+          });
+          renderTasks();
+          renderAccounts();
+          showToast(`Account created: ${nextTask.email}`, 'success');
+          queueTimer = setTimeout(runNextQueuedTask, 900);
+        }
+      }
+      nextStep();
+    }
+
+    // =========================================================
+    // CREATE TASKS MODAL LOGIC
+    // =========================================================
+    function openCreateTaskModal() {
+      const select = document.getElementById('modalProfileSelect');
+      select.innerHTML = profiles.map(p => `<option value="${p.presetName}">${p.presetName}</option>`).join('');
+      updateLivePreview();
+      document.getElementById('createTaskModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCreateTaskModal() {
+      document.getElementById('createTaskModal').classList.add('hidden');
+    }
+
+    function setEmailSource(mode) {
+      activeEmailSource = mode;
+      const btnCatch = document.getElementById('btnSourceCatchall');
+      const btnBulk = document.getElementById('btnSourceBulk');
+      if (mode === 'catchall') {
+        btnCatch.className = 'py-2 rounded-lg text-xs font-semibold bg-cyan-500 text-obsidian-950 transition-all';
+        btnBulk.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        document.getElementById('catchallPanel').classList.remove('hidden');
+        document.getElementById('bulkPanel').classList.add('hidden');
+      } else {
+        btnBulk.className = 'py-2 rounded-lg text-xs font-semibold bg-cyan-500 text-obsidian-950 transition-all';
+        btnCatch.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        document.getElementById('bulkPanel').classList.remove('hidden');
+        document.getElementById('catchallPanel').classList.add('hidden');
+      }
+    }
+
+    function insertToken(token) {
+      const input = document.getElementById('catchallTemplate');
+      const start = input.selectionStart || 0;
+      const end = input.selectionEnd || 0;
+      input.value = input.value.slice(0, start) + token + input.value.slice(end);
+      input.focus();
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const template = document.getElementById('catchallTemplate').value || '%first%.%last%%XXX%@astrotoolbox.test';
+      const container = document.getElementById('livePreviewList');
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        const sample = generateFromTemplate(template);
+        html += `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-obsidian-950/80 border border-white/5">
+            <span class="text-cyan-200 truncate">${sample.email}</span>
+            <span class="text-slate-400 shrink-0 text-[11px]">&rarr; ${sample.fullName}</span>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function setPasswordMode(mode) {
+      activePasswordMode = mode;
+      const btnRand = document.getElementById('btnPassRandom');
+      const btnFix = document.getElementById('btnPassFixed');
+      if (mode === 'random') {
+        btnRand.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-obsidian-950 transition-all';
+        btnFix.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        document.getElementById('fixedPassBox').classList.add('hidden');
+      } else {
+        btnFix.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-obsidian-950 transition-all';
+        btnRand.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+        document.getElementById('fixedPassBox').classList.remove('hidden');
+      }
+    }
+
+    function submitNewTasks() {
+      const profileName = document.getElementById('modalProfileSelect').value;
+      const maxRetries = parseInt(document.getElementById('modalMaxRetries').value, 10) || 3;
+      const readyProxies = proxies.filter(p => p.status === 'Ready');
+      const fallbackProxy = readyProxies.length ? readyProxies[0].endpoint : '103.214.112.45:8080';
+
+      if (activeEmailSource === 'catchall') {
+        const template = document.getElementById('catchallTemplate').value.trim();
+        const count = Math.max(1, parseInt(document.getElementById('catchallCount').value, 10) || 1);
+        const visibleToAdd = Math.min(count, 8); // Keep table snappy for UI demo
+
+        for (let i = 0; i < visibleToAdd; i++) {
+          const gen = generateFromTemplate(template);
+          const p = readyProxies.length ? readyProxies[i % readyProxies.length].endpoint : fallbackProxy;
+          tasks.push({
+            id: `TSK-${1046 + tasks.length}`,
+            email: gen.email,
+            name: gen.fullName,
+            proxy: p,
+            profile: profileName,
+            retries: 0,
+            maxRetries,
+            status: 'Queued'
+          });
+        }
+        totalTasksCounter += count;
+        showToast(`Queued ${count} catch-all tasks (showing latest batch in table)`, 'success');
+      } else {
+        const lines = document.getElementById('bulkEmailTextarea').value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+          showToast('Please paste at least one email address', 'warning');
+          return;
+        }
+        lines.forEach((email, i) => {
+          const p = readyProxies.length ? readyProxies[i % readyProxies.length].endpoint : fallbackProxy;
+          tasks.push({
+            id: `TSK-${1046 + tasks.length}`,
+            email,
+            name: randomItem(SG_FIRST_NAMES) + ' ' + randomItem(SG_LAST_NAMES),
+            proxy: p,
+            profile: profileName,
+            retries: 0,
+            maxRetries,
+            status: 'Queued'
+          });
+        });
+        totalTasksCounter += lines.length;
+        showToast(`Added ${lines.length} bulk email tasks to queue`, 'success');
+      }
+
+      renderTasks();
+      closeCreateTaskModal();
+    }
+
+    // =========================================================
+    // PROXIES TAB LOGIC & LIVE COOLDOWN TICKER
+    // =========================================================
+    function formatCooldown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function renderProxies() {
+      const tbody = document.getElementById('proxyTableBody');
+      tbody.innerHTML = proxies.map((p, idx) => {
+        let badge = '';
+        if (p.status === 'Ready') {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Ready</span>`;
+        } else if (p.status === 'Cooldown') {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30"><i data-lucide="clock" class="w-3 h-3"></i>Cooldown: ${formatCooldown(p.cooldownSec)}</span>`;
+        } else {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-500/15 text-rose-300 border border-rose-500/30">Dead</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="py-3 px-4 font-mono text-xs text-white">${p.endpoint}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-400">${p.protocol}</td>
+            <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-obsidian-800 border border-white/10 font-mono text-cyan-300">🇸🇬 ${p.region}</span></td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">${p.latency}</td>
+            <td class="py-3 px-4">${badge}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="deleteProxy(${idx})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('proxyCapacityCount').textContent = totalProxyPoolCount;
+      document.getElementById('navProxyBadge').textContent = totalProxyPoolCount;
+      lucide.createIcons();
+    }
+
+    function importProxies() {
+      const raw = document.getElementById('proxyImportInput').value.trim();
+      if (!raw) {
+        showToast('Paste at least one proxy to import', 'warning');
+        return;
+      }
+      const protocol = document.getElementById('proxyProtocolSelect').value;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      lines.forEach(line => {
+        proxies.unshift({
+          id: Date.now() + Math.random(),
+          endpoint: line.split(':').slice(0, 2).join(':'),
+          protocol,
+          region: 'SG',
+          latency: `${18 + Math.floor(Math.random() * 25)} ms`,
+          status: 'Ready',
+          cooldownSec: 0
+        });
+      });
+      totalProxyPoolCount += lines.length;
+      document.getElementById('proxyImportInput').value = '';
+      renderProxies();
+      showToast(`Imported ${lines.length} ${protocol} proxies into SG pool`, 'success');
+    }
+
+    function deleteProxy(idx) {
+      proxies.splice(idx, 1);
+      totalProxyPoolCount = Math.max(0, totalProxyPoolCount - 1);
+      renderProxies();
+    }
+
+    function testSgLatency() {
+      proxies.forEach(p => {
+        if (p.status !== 'Dead') {
+          p.latency = `${16 + Math.floor(Math.random() * 28)} ms`;
+        }
+      });
+      renderProxies();
+      showToast('SG proxy latency check complete', 'success');
+    }
+
+    // Tick cooldown timers every second
+    setInterval(() => {
+      let changed = false;
+      proxies.forEach(p => {
+        if (p.status === 'Cooldown' && p.cooldownSec > 0) {
+          p.cooldownSec -= 1;
+          if (p.cooldownSec === 0) p.status = 'Ready';
+          changed = true;
+        }
+      });
+      if (changed && !document.getElementById('tab-proxies').classList.contains('hidden')) {
+        renderProxies();
+      }
+    }, 1000);
+
+    // =========================================================
+    // PROFILES TAB LOGIC
+    // =========================================================
+    function renderProfiles() {
+      const container = document.getElementById('profileListContainer');
+      container.innerHTML = profiles.map(p => `
+        <div onclick="selectProfile(${p.id})" class="cursor-pointer p-4 rounded-2xl border transition-all ${p.id === selectedProfileId ? 'bg-cyan-500/10 border-cyan-500/40' : 'glass-panel hover:border-white/20'}">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm text-white">${p.presetName}</span>
+            ${p.isDefault ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Default</span>' : ''}
+          </div>
+          <div class="text-xs text-slate-400 mt-1.5">${p.street}, ${p.unit}</div>
+          <div class="flex items-center gap-2 mt-2 text-[11px] font-mono text-slate-500">
+            <span>SG ${p.postal}</span>
+            <span>•</span>
+            <span>${p.nameMode === 'sync' ? 'Sync %first% %last%' : p.customName}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectProfile(id) {
+      selectedProfileId = id;
+      const p = profiles.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('profileFormTitle').textContent = 'Edit SG Address Preset';
+      document.getElementById('profPresetName').value = p.presetName;
+      setProfileNameMode(p.nameMode);
+      document.getElementById('profCustomName').value = p.customName || '';
+      setProfilePhoneMode(p.phoneMode);
+      document.getElementById('profCustomPhone').value = p.customPhone || '';
+      document.getElementById('profPostal').value = p.postal;
+      document.getElementById('profUnit').value = p.unit;
+      document.getElementById('profStreet').value = p.street;
+      document.getElementById('profBuilding').value = p.building || '';
+      document.getElementById('profIsDefault').checked = p.isDefault;
+      renderProfiles();
+    }
+
+    function resetProfileForm() {
+      selectedProfileId = null;
+      document.getElementById('profileFormTitle').textContent = 'Create New SG Address Preset';
+      document.getElementById('profPresetName').value = '';
+      setProfileNameMode('sync');
+      setProfilePhoneMode('random');
+      document.getElementById('profPostal').value = '';
+      document.getElementById('profUnit').value = '';
+      document.getElementById('profStreet').value = '';
+      document.getElementById('profBuilding').value = '';
+      document.getElementById('profIsDefault').checked = false;
+      renderProfiles();
+    }
+
+    function setProfileNameMode(mode) {
+      profileNameMode = mode;
+      const btnSync = document.getElementById('btnNameSync');
+      const btnCustom = document.getElementById('btnNameCustom');
+      if (mode === 'sync') {
+        btnSync.className = 'px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all';
+        btnCustom.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+        document.getElementById('nameSyncHint').classList.remove('hidden');
+        document.getElementById('nameCustomBox').classList.add('hidden');
+      } else {
+        btnCustom.className = 'px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all';
+        btnSync.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+        document.getElementById('nameCustomBox').classList.remove('hidden');
+        document.getElementById('nameSyncHint').classList.add('hidden');
+      }
+    }
+
+    function setProfilePhoneMode(mode) {
+      profilePhoneMode = mode;
+      const btnRand = document.getElementById('btnPhoneRandom');
+      const btnCustom = document.getElementById('btnPhoneCustom');
+      if (mode === 'random') {
+        btnRand.className = 'px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all';
+        btnCustom.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+        document.getElementById('phoneRandomHint').classList.remove('hidden');
+        document.getElementById('phoneCustomBox').classList.add('hidden');
+      } else {
+        btnCustom.className = 'px-3 py-1 rounded-md text-xs font-medium bg-cyan-500 text-obsidian-950 transition-all';
+        btnRand.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all';
+        document.getElementById('phoneCustomBox').classList.remove('hidden');
+        document.getElementById('phoneRandomHint').classList.add('hidden');
+      }
+    }
+
+    function saveProfile() {
+      const presetName = document.getElementById('profPresetName').value.trim();
+      if (!presetName) {
+        showToast('Please enter a Preset Name', 'warning');
+        return;
+      }
+      const data = {
+        id: selectedProfileId || Date.now(),
+        presetName,
+        nameMode: profileNameMode,
+        customName: document.getElementById('profCustomName').value.trim(),
+        phoneMode: profilePhoneMode,
+        customPhone: document.getElementById('profCustomPhone').value.trim(),
+        postal: document.getElementById('profPostal').value.trim(),
+        unit: document.getElementById('profUnit').value.trim(),
+        street: document.getElementById('profStreet').value.trim(),
+        building: document.getElementById('profBuilding').value.trim(),
+        isDefault: document.getElementById('profIsDefault').checked
+      };
+
+      if (data.isDefault) profiles.forEach(p => p.isDefault = false);
+
+      const existingIdx = profiles.findIndex(p => p.id === selectedProfileId);
+      if (existingIdx >= 0) {
+        profiles[existingIdx] = data;
+      } else {
+        profiles.push(data);
+        selectedProfileId = data.id;
+      }
+      renderProfiles();
+      showToast(`Saved SG profile "${presetName}"`, 'success');
+    }
+
+    // =========================================================
+    // ACCOUNTS TAB LOGIC
+    // =========================================================
+    function renderAccounts() {
+      const tbody = document.getElementById('accountsTableBody');
+      tbody.innerHTML = accounts.map((a, idx) => `
+        <tr class="hover:bg-white/[0.02] transition-colors">
+          <td class="py-3 px-4 font-mono text-xs text-white">${a.email}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span>${a.revealed ? a.pass : '••••••••••'}</span>
+              <button onclick="toggleRevealPass(${idx})" class="text-slate-500 hover:text-cyan-400" title="Toggle visibility">
+                <i data-lucide="${a.revealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="copyText('${a.pass}')" class="text-slate-500 hover:text-white" title="Copy password">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-200">${a.name}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-300">${a.phone}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-400">${a.dob}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-400">${a.proxy}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono text-emerald-300">
+              <i data-lucide="check" class="w-3 h-3"></i> Saved JSON
+            </span>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-400">${a.created}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('navAccountBadge').textContent = accounts.length;
+      lucide.createIcons();
+    }
+
+    function toggleRevealPass(idx) {
+      accounts[idx].revealed = !accounts[idx].revealed;
+      renderAccounts();
+    }
+
+    function selectEngine(name) {
+      document.getElementById('sidebarEngineName').textContent = name;
+      showToast(`Switched anti-detect engine to ${name}`, 'info');
+    }
+
+    // =========================================================
+    // INITIALIZE
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTasks();
+      renderProxies();
+      renderProfiles();
+      renderAccounts();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
